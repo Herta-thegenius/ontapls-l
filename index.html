@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Ôn Tập Lịch Sử & Địa Lí 8</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap');
+        body { 
+            font-family: 'Inter', sans-serif; 
+            background-color: #f8fafc;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .sticky-header { position: sticky; top: 0; z-index: 50; backdrop-filter: blur(8px); background-color: rgba(255, 255, 255, 0.9); }
+        .option-label { transition: all 0.2s ease; border: 2px solid #e2e8f0; }
+        .option-label:has(input:checked) { border-color: #2563eb; background-color: #eff6ff; }
+        .correct-card { border: 2px solid #22c55e !important; background-color: #f0fdf4 !important; }
+        .wrong-card { border: 2px solid #ef4444 !important; background-color: #fef2f2 !important; }
+        /* Tăng vùng chạm cho mobile */
+        input[type="radio"] { width: 1.25rem; height: 1.25rem; cursor: pointer; }
+    </style>
+</head>
+<body class="pb-20">
+    <div class="sticky-header shadow-sm border-b p-4">
+        <div class="max-w-3xl mx-auto flex flex-col sm:flex-row justify-between items-center gap-2">
+            <div class="text-center sm:text-left">
+                <h1 class="text-lg font-bold text-blue-900 uppercase tracking-tight">Ôn Tập Sử & Địa 8</h1>
+            </div>
+            <div id="score-display" class="hidden font-bold text-base text-green-700 bg-green-100 px-4 py-1.5 rounded-full border border-green-200">
+                Điểm: 0/35
+            </div>
+        </div>
+    </div>
+
+    <div class="max-w-3xl mx-auto px-4 mt-6">
+        <div id="quiz-box" class="space-y-6">
+            <!-- Questions load here -->
+        </div>
+
+        <div class="mt-12 flex flex-col items-center space-y-6">
+            <button id="submit-btn" onclick="checkAnswers()" class="w-full max-w-sm bg-blue-600 hover:bg-blue-700 active:scale-95 text-white font-bold py-4 rounded-2xl shadow-lg transition-all">
+                NỘP BÀI CHẤM ĐIỂM
+            </button>
+            <button onclick="window.location.reload()" class="text-gray-500 hover:text-blue-600 font-semibold text-sm flex items-center">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                </svg>
+                Làm lại từ đầu
+            </button>
+        </div>
+    </div>
+
+    <script>
+        const questions = [
+            // --- LỊCH SỬ ---
+            { type: 'choice', sub: 'Sử', q: "Cuối thế kỉ XIX - đầu thế kỉ XX, bao trùm trong xã hội Ấn Độ là mâu thuẫn giữa:", options: ["giai cấp nông dân với địa chủ phong kiến", "nhân dân Ấn Độ với thực dân Anh", "giai cấp tư sản với giai cấp vô sản", "giai cấp tư sản Ấn Độ với thực dân Anh"], ans: "nhân dân Ấn Độ với thực dân Anh" },
+            { type: 'choice', sub: 'Sử', q: "Năm 1885, giai cấp tư sản Ấn Độ đã thành lập tổ chức nào?", options: ["Đảng Quốc đại", "Đảng Xã hội dân chủ", "Đảng Dân chủ tự do", "Đảng Cộng hòa"], ans: "Đảng Quốc đại" },
+            { type: 'choice', sub: 'Sử', q: "Vào thời nhà Nguyễn kinh đô nước ta ở đâu?", options: ["Thăng Long (Hà Nội)", "Phú Xuân (Thừa Thiên Huế)", "Hoa Lư (Ninh Bình)", "Phong Châu"], ans: "Phú Xuân (Thừa Thiên Huế)" },
+            { type: 'choice', sub: 'Sử', q: "Năm 1804, vua Gia Long đổi tên nước thành?", options: ["Việt Nam", "Đại Việt", "Đại Nam", "Đại Ngu"], ans: "Việt Nam" },
+            { type: 'choice', sub: 'Sử', q: "Nhà Nguyễn ban hành bộ luật nào?", options: ["Luật Hình thư", "Hoàng Việt luật lệ", "Bộ luật Hồng Đức", "Luật Hình sự"], ans: "Hoàng Việt luật lệ" },
+            { type: 'choice', sub: 'Sử', q: "Nhà Nguyễn tái lập Hải đội Hoàng Sa năm nào?", options: ["1802", "1803", "1833", "1892"], ans: "1803" },
+            { type: 'choice', sub: 'Sử', q: "Liên quân Pháp - Tây Ban Nha dàn trận trước cửa biển Đà Nẵng vào ngày:", options: ["31/8/1857", "30/8/1858", "31/10/1858", "31/8/1858"], ans: "31/8/1858" },
+            { type: 'choice', sub: 'Sử', q: "Sáng 1/9/1858, Pháp nổ súng tấn công và đổ bộ lên đâu mở đầu quá trình xâm lược Việt Nam?", options: ["Bán đảo Sơn Trà", "Thành Gia Định", "Thành Hà Nội", "Cửa biển Thuận An"], ans: "Bán đảo Sơn Trà" },
+            { type: 'choice', sub: 'Sử', q: "Tháng 6/1862, Pháp kí với nhà Nguyễn bản Hiệp ước:", options: ["Giáp Tuất", "Nhâm Tuất", "Hắc Măng", "Pa-tơ-nốt"], ans: "Nhâm Tuất" },
+            { type: 'choice', sub: 'Sử', q: "Sau thất bại ở Đà Nẵng, Pháp chuyển quân vào:", options: ["Đà Nẵng", "Bình Định", "Nam Kỳ", "Bắc Kỳ"], ans: "Nam Kỳ" },
+
+            // --- ĐỊA LÍ ---
+            { type: 'choice', sub: 'Địa', q: "Biển Đông có diện tích là bao nhiêu?", options: ["Khoảng 1,1 triệu km2", "Khoảng 6 triệu km2", "Khoảng 3,44 triệu km2", "Khoảng 20 triệu km2"], ans: "Khoảng 3,44 triệu km2" },
+            { type: 'choice', sub: 'Địa', q: "Nước nào sau đây không có chung Biển Đông với Việt Nam?", options: ["Trung Quốc", "Myanmar", "Philippines", "Brunei"], ans: "Myanmar" },
+            { type: 'choice', sub: 'Địa', q: "Biển Đông thuộc đại dương nào sau đây?", options: ["Ấn Độ Dương", "Thái Bình Dương", "Đại Tây Dương", "Nam Đại Dương"], ans: "Thái Bình Dương" },
+            { type: 'choice', sub: 'Địa', q: "Đường cơ sở là đường thẳng gãy khúc nối liền:", options: ["11 điểm có tọa độ xác định", "12 điểm có tọa độ xác định", "13 điểm có tọa độ xác định", "14 điểm có tọa độ xác định"], ans: "11 điểm có tọa độ xác định" },
+            { type: 'choice', sub: 'Địa', q: "Nhận định nào sau đây đúng với vùng đặc quyền kinh tế?", options: ["tiếp giáp với bờ biển", "có chiều rộng 12 hải lí tính từ đường cơ sở", "nằm ngoài lãnh hải và có chiều rộng là 200 hải lí tính từ đường cơ sở", "tiếp giáp với lãnh hải, có chiều rộng 12 hải lí"], ans: "nằm ngoài lãnh hải và có chiều rộng là 200 hải lí tính từ đường cơ sở" },
+            { type: 'choice', sub: 'Địa', q: "Ở nước ta, vùng biển nào sau đây tiếp liền với đất liền?", options: ["Nội thủy", "Lãnh hải", "Vùng thềm lục địa", "Vùng tiếp giáp lãnh hải"], ans: "Nội thủy" },
+            { type: 'choice', sub: 'Địa', q: "Vùng biển Việt Nam là một phần của Biển Đông, có diện tích khoảng:", options: ["1 triệu km2", "2,447 triệu km2", "3 triệu km2", "3,447 triệu km2"], ans: "1 triệu km2" },
+            { type: 'choice', sub: 'Địa', q: "Đâu không phải một yếu tố tự nhiên của môi trường biển?", options: ["Bờ biển", "Nước biển", "Rác biển", "Đáy biển"], ans: "Rác biển" },
+            { type: 'choice', sub: 'Địa', q: "Đâu là một yếu tố nhân tạo của môi trường biển?", options: ["Công trình xây dựng ven biển", "Nước biển", "Khoáng sản biển", "Thủy hải sản"], ans: "Công trình xây dựng ven biển" },
+            { type: 'choice', sub: 'Địa', q: "Biển đảo có vai trò như thế nào đối với sự phát triển kinh tế – xã hội ở nước ta?", options: ["Quan trọng", "Ít quan trọng", "Không quan trọng", "Rất ít quan trọng"], ans: "Quan trọng" },
+            { type: 'choice', sub: 'Địa', q: "Trung bình mỗi năm trên Biển Đông xuất hiện bao nhiêu cơn bão?", options: ["7-8 cơn bão", "8-9 cơn bão", "9-10 cơn bão", "10-11 cơn bão"], ans: "9-10 cơn bão" },
+            { type: 'choice', sub: 'Địa', q: "Sinh vật ở vùng biển Việt Nam:", options: ["Phong phú, có tính đa dạng sinh học cao", "Phong phú nhưng đa dạng sinh học thấp", "Nghèo nàn, chỉ có một số loài", "Rất nghèo nàn"], ans: "Phong phú, có tính đa dạng sinh học cao" },
+
+            // --- ĐÚNG / SAI ---
+            { type: 'bool', sub: 'Sử', q: "Nguyễn Phúc Ánh trở thành hoàng đế đầu tiên của nhà Nguyễn năm 1802.", ans: "Đúng" },
+            { type: 'bool', sub: 'Sử', q: "Nhà Nguyễn lấy vùng đất Phú Xuân (Huế) làm kinh đô.", ans: "Đúng" },
+            { type: 'bool', sub: 'Sử', q: "Quần thể kiến trúc Cố đô Huế là di tích quốc gia đặc biệt năm 2009.", ans: "Đúng" },
+            { type: 'bool', sub: 'Sử', q: "Do thất bại tại Đà Nẵng, thực dân Pháp tấn công ra Bắc Kỳ để tiếp tục xâm lược.", ans: "Sai" },
+            { type: 'bool', sub: 'Sử', q: "Tổng đốc Hoàng Diệu cùng quân sĩ anh dũng chiến đấu bảo vệ thành Hà Nội chiến thắng rực rỡ.", ans: "Sai" },
+            { type: 'bool', sub: 'Sử', q: "Ngày 17/2/1859 thực dân Pháp tấn công thành Gia Định vì thất bại tại Đà Nẵng.", ans: "Đúng" },
+            { type: 'bool', sub: 'Sử', q: "Ngày 24/2/1861 Pháp tấn công đại đồn Chí Hoà bị quân ta đánh bại làm chậm quá trình xâm lược.", ans: "Sai" },
+            
+            { type: 'bool', sub: 'Địa', q: "Khu dự trữ sinh quyển thế giới Mũi Cà Mau thuộc môi trường bờ biển, bãi biển.", ans: "Đúng" },
+            { type: 'bool', sub: 'Địa', q: "Nhờ có Biển Đông, khí hậu nước ta mang đặc tính của khí hậu Địa Trung Hải.", ans: "Sai" },
+            { type: 'bool', sub: 'Địa', q: "Môi trường biển là một bộ phận quan trọng trong môi trường sống của chúng ta.", ans: "Đúng" },
+            { type: 'bool', sub: 'Địa', q: "Biện pháp bảo vệ môi trường biển là tham gia tuyên truyền nâng cao nhận thức cộng đồng.", ans: "Đúng" },
+            { type: 'bool', sub: 'Địa', q: "Vùng biển Việt Nam có tác động trực tiếp đến việc hình thành các cảnh quan tự nhiên.", ans: "Đúng" },
+            { type: 'bool', sub: 'Địa', q: "Trong vùng biển nước ta, khoáng sản dầu mỏ và khí tự nhiên phân bố nhiều ở bể Sông Hồng.", ans: "Sai" }
+        ];
+
+        function shuffle(arr) {
+            for (let i = arr.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [arr[i], arr[j]] = [arr[j], arr[i]];
+            }
+            return arr;
+        }
+
+        function renderQuiz() {
+            const quizBox = document.getElementById('quiz-box');
+            quizBox.innerHTML = ''; 
+            shuffle(questions);
+            
+            questions.forEach((item, i) => {
+                const card = document.createElement('div');
+                card.id = `card-${i}`;
+                card.className = "bg-white p-5 rounded-2xl border border-gray-100 shadow-sm transition-all";
+                
+                const labelClass = item.sub === 'Sử' ? 'bg-amber-100 text-amber-700' : 'bg-sky-100 text-sky-700';
+                
+                let optionsHtml = "";
+                if (item.type === 'choice') {
+                    const opts = shuffle([...item.options]);
+                    optionsHtml = opts.map(o => `
+                        <label class="option-label flex items-center p-4 rounded-xl cursor-pointer hover:bg-gray-50 mb-3">
+                            <input type="radio" name="q${i}" value="${o}" class="accent-blue-600">
+                            <span class="ml-3 text-gray-700 font-medium leading-tight">${o}</span>
+                        </label>
+                    `).join('');
+                } else {
+                    optionsHtml = ["Đúng", "Sai"].map(o => `
+                        <label class="option-label flex items-center p-4 rounded-xl cursor-pointer hover:bg-gray-50 mb-3">
+                            <input type="radio" name="q${i}" value="${o}" class="accent-blue-600">
+                            <span class="ml-3 font-bold text-gray-700">${o}</span>
+                        </label>
+                    `).join('');
+                }
+
+                card.innerHTML = `
+                    <div class="flex items-center justify-between mb-4">
+                        <span class="${labelClass} text-[10px] font-bold px-2.5 py-1 rounded-lg uppercase tracking-wider">${item.sub}</span>
+                        <span class="text-gray-400 text-xs font-semibold">CÂU ${i+1}</span>
+                    </div>
+                    <h3 class="text-[17px] font-bold text-gray-800 mb-5 leading-snug">${item.q}</h3>
+                    <div class="options-container">${optionsHtml}</div>
+                    <div id="ans-text-${i}" class="hidden mt-4 p-3 rounded-xl text-sm font-bold"></div>
+                `;
+                quizBox.appendChild(card);
+            });
+        }
+
+        function checkAnswers() {
+            let correctCount = 0;
+            let unanswered = 0;
+
+            questions.forEach((item, i) => {
+                const selected = document.querySelector(`input[name="q${i}"]:checked`);
+                if (!selected) unanswered++;
+            });
+
+            if (unanswered > 0) {
+                if (!confirm(`Bạn còn ${unanswered} câu chưa trả lời. Vẫn muốn nộp bài?`)) return;
+            }
+
+            questions.forEach((item, i) => {
+                const selected = document.querySelector(`input[name="q${i}"]:checked`);
+                const card = document.getElementById(`card-${i}`);
+                const ansText = document.getElementById(`ans-text-${i}`);
+                
+                ansText.classList.remove('hidden');
+                
+                if (selected && selected.value === item.ans) {
+                    correctCount++;
+                    card.classList.add('correct-card');
+                    ansText.innerHTML = "✓ Chính xác!";
+                    ansText.className = "mt-4 p-3 rounded-xl text-sm font-bold text-green-700 bg-green-50 border border-green-200";
+                } else {
+                    card.classList.add('wrong-card');
+                    const userVal = selected ? selected.value : "Chưa chọn";
+                    ansText.innerHTML = `✕ Sai rồi. Đáp án đúng là: <span class="underline">${item.ans}</span>`;
+                    ansText.className = "mt-4 p-3 rounded-xl text-sm font-bold text-red-700 bg-red-50 border border-red-200";
+                }
+                
+                // Vô hiệu hóa chọn lại
+                const inputs = document.querySelectorAll(`input[name="q${i}"]`);
+                inputs.forEach(input => input.disabled = true);
+            });
+
+            const scoreDisplay = document.getElementById('score-display');
+            scoreDisplay.innerText = `Điểm của bạn: ${correctCount}/${questions.length}`;
+            scoreDisplay.classList.remove('hidden');
+            
+            const btn = document.getElementById('submit-btn');
+            btn.disabled = true;
+            btn.innerText = "ĐÃ CHẤM ĐIỂM";
+            btn.className = "w-full max-w-sm bg-gray-300 text-gray-500 font-bold py-4 rounded-2xl cursor-not-allowed";
+            
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        window.onload = renderQuiz;
+    </script>
+</body>
+</html>
